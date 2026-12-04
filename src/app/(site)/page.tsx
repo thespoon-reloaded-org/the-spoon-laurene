@@ -7,6 +7,7 @@ import { MarqueIllustration } from "@/components/MarqueIllustration";
 import { Cuillere, NoteCuilleres } from "@/components/NoteCuilleres";
 import { PhotoCouverture } from "@/components/PhotoCouverture";
 import { assistantOuvert } from "@/lib/chatbot/agent";
+import { seMangeALaCuillere } from "@/lib/cuillere";
 import { estPhotoReelle, photoCuisine, photoPlat, photoRestaurant } from "@/lib/images";
 import { prisma } from "@/lib/prisma";
 
@@ -157,11 +158,15 @@ export default async function RecherchePage({
     prisma.restaurant
       .findMany({ distinct: ["cuisine"], select: { cuisine: true }, orderBy: { cuisine: "asc" } })
       .then((rows) => rows.map((r) => r.cuisine)),
-    prisma.platCuillere.findMany({
-      include: { restaurant: true },
-      orderBy: { createdAt: "desc" },
-      take: 8,
-    }),
+    // On lit plus large que les 8 affichés : une partie des plats récents
+    // (pizzas, galettes…) ne se mange pas à la cuillère et sera écartée.
+    prisma.platCuillere
+      .findMany({
+        include: { restaurant: true },
+        orderBy: { createdAt: "desc" },
+        take: 60,
+      })
+      .then((plats) => plats.filter((plat) => seMangeALaCuillere(plat.nom)).slice(0, 8)),
     prisma.restaurant.count(),
     prisma.avis.aggregate({ _count: true, _avg: { noteCuilleres: true } }),
   ]);
