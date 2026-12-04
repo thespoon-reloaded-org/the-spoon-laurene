@@ -31,7 +31,9 @@ describe("jeu de formation", () => {
     expect(encore.reservations.length).toBe(plan.reservations.length);
     expect(encore.reservations[1234]).toEqual(plan.reservations[1234]);
     expect(encore.dossiers).toEqual(plan.dossiers);
-  });
+    // Régénère un jeu complet (~2 s seul) : sous la charge de la suite
+    // entière, ça dépassait les 5 s par défaut de Vitest.
+  }, 30_000);
 
   test("a la taille demandée : 50 restaurants, surtout à Paris, sur six mois", () => {
     expect(plan.restaurants).toHaveLength(50);

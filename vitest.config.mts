@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 // Vitest (Vite) ne lit pas `tsconfig.json` — on rejoue ici le seul alias dont
 // on a besoin (`@/*` -> `src/*`, voir tsconfig.json) pour que les fichiers
@@ -16,5 +16,9 @@ export default defineConfig({
     // ses variables elle-même, restait verte. `dotenv` n'écrase pas une
     // variable déjà posée : la CI et `DATABASE_URL=… pnpm test` gardent la main.
     setupFiles: ["dotenv/config"],
+    // Le skill game-review, installé par /start-game et ignoré par git
+    // (`**/skills/game-review`), embarque ses propres tests : ils ne sont
+    // pas ceux de l'app et cassaient `pnpm test` sur le poste.
+    exclude: [...configDefaults.exclude, "**/skills/game-review/**"],
   },
 });
